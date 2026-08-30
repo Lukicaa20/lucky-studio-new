@@ -64,6 +64,16 @@ pokvarenim iz ovog panea; reproduciraj logiku ručno i reci Luki da klikne sam.
 **Karusele, reveal i scroll nitko još nije vidio kako rade.** Prije nego stranica ode
 uživo, Luka to mora proklikati sam.
 
+## Gdje stranica živi
+
+Uživo: **https://lucky-studio-3d.vercel.app**, iz repoa
+`Lukicaa20/lucky-studio-new`, grana `main`. Svaki push na `main` sam pokreće
+deploy — nema CLI koraka.
+
+**`lucky-studio.vercel.app` je STARA stranica**, zaseban Vercel projekt koji nije
+zamijenjen. Ne mjeriti na njoj i ne upisivati je u `og:url` — jednom sam po njoj
+provjeravao deploy i zaključio da nije prošao, a bio je, samo na drugoj adresi.
+
 ## Struktura
 
 Redoslijed sekcija: **Hero → Trgovina → Usluge → Za biznis → Iza kulisa → Vještine →
