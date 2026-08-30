@@ -1,0 +1,94 @@
+@use "mixins" as *;
+
+.page-content {
+  width: min(100%, 72rem);
+  margin: 0 auto;
+  padding: 0 var(--space-4) var(--space-7);
+
+  @include md {
+    padding: 0 var(--space-5) var(--space-8);
+  }
+}
+
+.content-section {
+  padding: var(--space-6) 0;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 7.5rem;
+
+  @include md {
+    padding: var(--space-8) 0;
+  }
+
+  h2 {
+    margin: 0 0 var(--space-3);
+    font-size: clamp(1.7rem, 5vw, 3rem);
+  }
+
+}
+
+// Namjerno izvan bloka gore i cijelo umotano u :where() — tako je
+// specifičnost (0,0,0) i svaka klasa ga nadjača bez obzira na redoslijed
+// importa. Ranije je `.content-section p` bio (0,1,1) i tukao je svaku
+// klasu nadnaslova (0,1,0), pa boje nadnaslova nikad nisu radile.
+:where(.content-section p) {
+  max-width: 44rem;
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+// Kutija sa znakom brenda. Zajednička jer je koriste Vještine (alati)
+// i footer (kanali) — zato stoji ovdje, a ne u jednoj komponenti.
+//
+// Boja i putanja dolaze iz podataka kao --boja i --znak. Znak se boji
+// maskom, ne fill atributom: službene siluete nemaju fill pa bi inače
+// bile crne na crnome. Ovako nijedan logo nije prebojan — svaki nosi
+// svoju vlastitu boju.
+.znak {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 1px solid color-mix(in srgb, var(--boja) 34%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--boja) 14%, transparent);
+
+  // Maska ide na ::before, ne na sam element — inače bi odrezala i
+  // kutiju, pa bi ostala samo ikona bez podloge.
+  &::before {
+    content: "";
+    width: 1.6rem;
+    height: 1.6rem;
+    background: var(--boja);
+    -webkit-mask-image: var(--znak);
+    mask-image: var(--znak);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+  }
+}
+
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(2rem);
+  transition:
+    opacity var(--dur-slow) ease,
+    transform var(--dur-slow) var(--ease-out);
+  will-change: opacity, transform;
+
+  &.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-on-scroll {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

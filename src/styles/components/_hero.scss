@@ -1,0 +1,194 @@
+@use "../base/mixins" as *;
+
+.hero-intro {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: min(88vh, 56rem);
+  min-height: min(88dvh, 56rem);
+  isolation: isolate;
+
+  // Kompozicija rendera diktira scrim. Lijeva polovica je sam proizvod
+  // (ploča s reljefnim natpisom, šipka, stalak) i mora ostati vidljiva;
+  // desna je prazan bijeli zid. Zato horizontalni scrim s težinom desno:
+  // tekst dobiva tamni panel, a proizvod ostaje osvijetljen.
+  // Vertikalni sloj je tanak i služi samo da zid ne bode ispod navigacije.
+  background:
+    linear-gradient(
+      90deg,
+      rgba(5, 5, 5, 0.1) 0%,
+      rgba(5, 5, 5, 0.16) 34%,
+      rgba(5, 5, 5, 0.72) 54%,
+      rgba(5, 5, 5, 0.93) 72%,
+      rgba(5, 5, 5, 0.95) 100%
+    ),
+    linear-gradient(180deg, rgba(5, 5, 5, 0.45) 0%, rgba(5, 5, 5, 0) 26%),
+    url("/pr_board_hero.webp") center 30% / cover no-repeat,
+    var(--bg);
+
+  // Ispod $bp-md render se svejedno kropa u usku traku i tekst ide preko
+  // cijele širine — tamo horizontalni scrim nema smisla, treba vertikalni.
+  @include below-md {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(5, 5, 5, 0.5) 0%,
+        rgba(5, 5, 5, 0.28) 26%,
+        rgba(5, 5, 5, 0.78) 62%,
+        rgba(5, 5, 5, 0.95) 100%
+      ),
+      url("/pr_board_hero.webp") center 30% / cover no-repeat,
+      var(--bg);
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 5.4vw, 3.5rem);
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+}
+
+// Blok kopije. margin-left: auto ga gura desno, a tekst unutra ostaje
+// lijevo poravnat — desno poravnat višeredni tekst ima rastrgan lijevi rub.
+.hero-intro__copy {
+  width: 100%;
+
+  @include md {
+    max-width: 30rem;
+    margin-left: auto;
+  }
+}
+
+.hero-intro__content {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: min(88vh, 56rem);
+  min-height: min(88dvh, 56rem);
+  padding-top: var(--space-8);
+  padding-bottom: var(--space-7);
+
+  &.reveal-on-scroll {
+    transform: translateY(2.4rem);
+  }
+
+  &.reveal-on-scroll.is-visible {
+    transform: translateY(0);
+  }
+
+  // Na mobitelu tekst ostaje usidren dolje (scrim je tamo najjači).
+  // Na širokom ekranu blok je desni panel pa se centrira po visini.
+  @include md {
+    justify-content: center;
+    padding-top: 7rem;
+    padding-bottom: var(--space-8);
+  }
+}
+
+.hero-intro__eyebrow {
+  @include eyebrow(var(--accent-soft));
+
+  margin-bottom: var(--space-3);
+  letter-spacing: 0.18em;
+}
+
+.hero-intro__lead {
+  @include lead;
+
+  max-width: 38rem;
+  margin: var(--space-4) 0 0;
+  color: var(--text-secondary);
+}
+
+.hero-intro__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+// Glavni CTA. Zelena je jedina izvan akcentne palete i koristi se
+// isključivo ovdje i u kontaktu — da oko odmah prepozna WhatsApp.
+.hero-intro__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3.25rem;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--wa-border);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--wa-bg) 0%, var(--wa-bg-soft) 100%);
+  box-shadow: var(--wa-shadow);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    transform var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out);
+
+  img {
+    width: 1.4rem;
+    height: 1.4rem;
+    object-fit: contain;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: var(--wa);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.hero-intro__jump {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 3.25rem;
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color var(--dur) var(--ease-out);
+
+  span {
+    transition: transform var(--dur) var(--ease-out);
+  }
+
+  &:hover {
+    color: var(--text);
+
+    span {
+      transform: translateY(3px);
+    }
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-intro__cta,
+  .hero-intro__jump,
+  .hero-intro__jump span {
+    transition: none;
+  }
+
+  .hero-intro__cta:hover {
+    transform: none;
+  }
+
+  .hero-intro__jump:hover span {
+    transform: none;
+  }
+}

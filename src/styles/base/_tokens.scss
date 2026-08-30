@@ -1,0 +1,117 @@
+// ─────────────────────────────────────────────────────────
+// Tokeni — jedino mjesto gdje se definiraju boje, razmaci,
+// radijusi i sjene. Ako neka vrijednost nije ovdje, nema je.
+// ─────────────────────────────────────────────────────────
+
+// Breakpointi moraju ostati Sass varijable: custom properties
+// se ne mogu koristiti unutar @media upita.
+$bp-md: 768px;
+$bp-lg: 900px;
+
+:root {
+  // ── Tipografija ──
+  --font-display: "Space Grotesk", "Segoe UI", Tahoma, sans-serif;
+  --font-body: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+
+  // ── Podloge ──
+  --bg: #050505;
+  --surface-1: rgba(255, 255, 255, 0.025);
+  --surface-2: rgba(255, 255, 255, 0.045);
+  --surface-3: rgba(255, 255, 255, 0.08);
+  // Traka navigacije propušta sadržaj kroz backdrop-filter, pa treba
+  // pozadinu s alfom, ne punu --bg.
+  --bg-blur: rgba(5, 5, 5, 0.88);
+  // Mobilni izbornik pluta iznad sadržaja i mora ga potpuno prekriti.
+  --surface-overlay: rgba(10, 10, 10, 0.98);
+
+  // ── Rubovi ──
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: var(--dark-border-strong);
+
+  // ── Tekst ──
+  // Vrijednosti za tamnu podlogu stoje pod vlastitim imenom jer ih
+  // treba i ondje gdje su --text i društvo lokalno izvrnuti. Renderi
+  // su skoro crni, pa je ploča sa slikom tamni otok usred svijetle
+  // sekcije i mora vratiti ove, a ne naslijediti crni tekst.
+  --dark-text: #f5f5f5;
+  --dark-text-secondary: rgba(245, 245, 245, 0.72);
+  --dark-border-strong: rgba(255, 255, 255, 0.14);
+
+  --text: var(--dark-text);
+  --text-secondary: var(--dark-text-secondary);
+  --text-muted: rgba(245, 245, 245, 0.5); // 5.6:1
+  // Bio 0.38 i davao 3.25 — ispod AA za sitan tekst, a nosi brojeve u
+  // popisima i strelice, koji su svi sitni. Izmjereno na --bg.
+  --text-faint: rgba(245, 245, 245, 0.52); // 4.9:1
+
+  // ── Akcent ──
+  // Jedan akcent kroz cijelu stranicu. Narančasta na skoro-crnoj
+  // drži kontrast i asocira na hot end.
+  --accent: #ff8440;
+  --accent-soft: #ffc4a3;
+  --accent-bg: rgba(255, 132, 64, 0.12);
+  --accent-border: rgba(255, 132, 64, 0.28);
+  // Ambijentalni sjaj u kutovima panela. Prije su sekcije imale svaka
+  // svoju boju (narančasta, plava, zelena) bez razloga — sad je jedna.
+  --accent-glow: rgba(255, 132, 64, 0.16);
+  --accent-glow-soft: rgba(255, 132, 64, 0.09);
+
+  // ── Izvrnuta ploha ──
+  // Cijela je stranica skoro crna. Usluge su jedina sekcija na bijelom,
+  // i to je namjerno: kad se prijeđe iz trgovine u usluge, podloga se
+  // preokrene i odmah se zna da je to drugi posao, ne još jedna polica.
+  //
+  // Ove vrijednosti nisu nova paleta nego zrcalo postojeće. Sekcija ih
+  // pridruži postojećim imenima (--text, --border, --accent…), pa svaka
+  // komponenta unutra prati bez ijedne izmjene.
+  --inv-bg: #f2f0ed;
+  --inv-text: #0a0a0a;
+  // Alfe nisu zrcalne kopije tamnih. Na svijetloj podlozi prigušen
+  // tekst mora biti tamniji, a ne svjetliji, pa je raspon uži: ispod
+  // ~0.58 mali tekst pada ispod AA. Izmjereno na --inv-bg, ne procijenjeno.
+  --inv-text-secondary: rgba(10, 10, 10, 0.72); // 7.7:1
+  --inv-text-muted: rgba(10, 10, 10, 0.64); // 5.2:1
+  --inv-text-faint: rgba(10, 10, 10, 0.58); // 4.6:1
+  --inv-border: rgba(10, 10, 10, 0.16);
+  --inv-border-strong: rgba(10, 10, 10, 0.3);
+  --inv-surface-1: rgba(10, 10, 10, 0.03);
+  --inv-surface-2: rgba(10, 10, 10, 0.05);
+  --inv-surface-3: rgba(10, 10, 10, 0.08);
+
+  // ── WhatsApp ──
+  // Zelena je funkcionalna, ne dekorativna: koristi se isključivo
+  // na WhatsApp gumbu da ga oko odmah prepozna.
+  --wa: #25d366;
+  --wa-bg: rgba(37, 211, 102, 0.22);
+  --wa-bg-soft: rgba(37, 211, 102, 0.08);
+  --wa-border: rgba(84, 255, 152, 0.18);
+  --wa-shadow: 0 18px 42px rgba(8, 29, 17, 0.2);
+
+  // ── Razmaci ──
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  // ── Radijusi ──
+  --radius-sm: 0.9rem;
+  --radius: 1.15rem;
+  --radius-lg: 1.55rem;
+  --radius-xl: 2rem;
+  --radius-pill: 999px;
+
+  // ── Sjene ──
+  --shadow-card: 0 24px 50px rgba(0, 0, 0, 0.1);
+  --shadow-panel: 0 28px 80px rgba(0, 0, 0, 0.14);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  // ── Trajanja ──
+  --dur-fast: 160ms;
+  --dur: 180ms;
+  --dur-slow: 650ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}

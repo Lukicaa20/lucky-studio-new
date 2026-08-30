@@ -1,0 +1,210 @@
+@use "../base/mixins" as *;
+
+// Footer je i kontakt sekcija, pa nosi težinu koju obično nema:
+// zaključak, kanali, tek onda popis. Sjaj u kutu je isti kao u
+// Vještinama — dno stranice se veže uz ono što mu prethodi.
+.site-footer {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--border);
+  background:
+    radial-gradient(80% 60% at 10% 0%, var(--accent-glow-soft) 0%, transparent 62%),
+    var(--surface-1);
+  scroll-margin-top: 7.5rem;
+}
+
+.site-footer__inner {
+  display: grid;
+  gap: var(--space-6);
+  padding-top: var(--space-8);
+
+  @include md {
+    gap: var(--space-7);
+    padding-top: calc(var(--space-8) * 1.25);
+  }
+}
+
+// ── Zaključak ──
+// Naslov je h2 jer footer sad stoji umjesto sekcije, a ne uz nju.
+.site-footer__zavrsetak {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 44rem;
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 6vw, 3.4rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  p:last-child {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: clamp(1.02rem, 2vw, 1.15rem);
+    line-height: 1.6;
+  }
+
+  @include md {
+    gap: var(--space-4);
+  }
+}
+
+.site-footer__oznaka {
+  @include eyebrow(var(--accent-soft));
+}
+
+// ── Kanali ──
+// Tri jednake poveznice, svaka sa znakom u vlastitoj boji. Cijeli redak
+// je meta, ne samo tekst — na mobitelu se u sitan link teško pogodi.
+.site-footer__kanali {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include md {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+
+.kanal {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 100%;
+  padding: var(--space-4);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    border-color var(--dur) var(--ease-out),
+    background-color var(--dur) var(--ease-out);
+
+  @include card;
+
+  // Boja znaka se preslika na rub pri prijelazu — kanal se prepozna
+  // po svojoj boji, a ne po generičnom naglasku stranice.
+  &:hover {
+    border-color: color-mix(in srgb, var(--boja) 50%, transparent);
+    background: var(--surface-3);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.kanal__tekst {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.kanal__ime {
+  @include eyebrow(var(--text-muted));
+}
+
+.kanal__vrijednost {
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.8vw, 1.05rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+// ── Donji red ──
+.site-footer__donji {
+  display: grid;
+  gap: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border);
+
+  @include md {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--space-5);
+    padding-top: var(--space-7);
+  }
+}
+
+.site-footer__brand {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  align-content: start;
+
+  p {
+    margin: 0;
+    max-width: 24rem;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+}
+
+.site-footer__logo {
+  width: auto;
+  height: 3.4rem;
+  object-fit: contain;
+}
+
+.site-footer__heading {
+  @include eyebrow(var(--accent-soft));
+
+  margin-bottom: var(--space-3);
+}
+
+.site-footer__nav {
+  ul {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @include md {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-1) var(--space-4);
+    }
+  }
+
+  a {
+    display: block;
+    // Meta od 44px bez da se popis vizualno razvuče.
+    padding-block: 0.7rem;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: color var(--dur) var(--ease-out);
+
+    &:hover {
+      color: var(--accent);
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}
+
+// ── Traka na dnu ──
+.site-footer__base {
+  margin-top: var(--space-6);
+  border-top: 1px solid var(--border);
+
+  p {
+    margin: 0;
+    padding-block: var(--space-4);
+    color: var(--text-muted);
+    font-size: 0.88rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kanal,
+  .site-footer__nav a {
+    transition: none;
+  }
+}

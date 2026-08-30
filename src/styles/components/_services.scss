@@ -1,0 +1,356 @@
+@use "../base/mixins" as *;
+
+// ─────────────────────────────────────────────────────────────
+// Usluge su jedina svijetla sekcija na stranici. To nije ukras:
+// trgovina je ono što se prodaje s police, a ovdje posao kreće od
+// tuđe sobe ili tuđeg datuma. Podloga se preokrene i prijelaz se
+// osjeti prije nego se pročita ijedna riječ.
+//
+// Raspored je namjerno isti kao u trgovini — trake preko cijele
+// širine, slika do ruba, tekst u čitljivom stupcu. Razlika između
+// dvije sekcije je podloga, ne geometrija.
+//
+// Izvrtanje ide preko imena tokena, ne po komponentama: sekcija
+// pridruži --inv-* vrijednosti postojećim imenima, pa sve unutra —
+// nadnaslovi, crte, popis, prsten fokusa — prati samo od sebe.
+// ─────────────────────────────────────────────────────────────
+.services {
+  --bg: var(--inv-bg);
+  --text: var(--inv-text);
+  --text-secondary: var(--inv-text-secondary);
+  --text-muted: var(--inv-text-muted);
+  --text-faint: var(--inv-text-faint);
+  --border: var(--inv-border);
+  --border-strong: var(--inv-border-strong);
+  --surface-1: var(--inv-surface-1);
+  --surface-2: var(--inv-surface-2);
+  --surface-3: var(--inv-surface-3);
+  // Akcenta nema — na bijelome je crna sama po sebi naglasak.
+  --accent: var(--inv-text);
+  --accent-soft: var(--inv-text-muted);
+  --accent-bg: var(--inv-surface-3);
+  --accent-border: var(--inv-border-strong);
+  --accent-glow: var(--inv-surface-3);
+  --accent-glow-soft: var(--inv-surface-1);
+
+  display: grid;
+  background: var(--bg);
+  color: var(--text);
+  scroll-margin-top: 7.5rem;
+}
+
+// Bare `.services p` bi bilo (0,1,1) i pregazilo boju svake klase
+// odlomka — :where() ga spušta na (0,0,0). Ista zamka koju
+// _layout.scss već dokumentira.
+:where(.services p) {
+  max-width: 44rem;
+  color: var(--text-secondary);
+}
+
+// ── Ulaz ──
+// Isti okomiti ritam kao .products__intro i .posao__intro — tri sekcije
+// ulaze na isti način, pa se čitaju kao tri jednakovrijedna smjera.
+.services__intro {
+  width: min(100%, 72rem);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4) var(--space-7);
+  display: grid;
+  gap: var(--space-4);
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 6vw, 3.4rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  @include md {
+    padding: calc(var(--space-8) * 1.5) var(--space-6) var(--space-8);
+    gap: var(--space-5);
+  }
+}
+
+.services__eyebrow {
+  @include eyebrow(var(--text-muted));
+}
+
+.services__lead {
+  @include lead;
+
+  max-width: 42rem;
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.services__index {
+  display: grid;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+
+  li {
+    border-bottom: 1px solid var(--border);
+  }
+
+  a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "num ime strelica"
+      "num tag strelica";
+    align-items: center;
+    column-gap: var(--space-4);
+    row-gap: var(--space-1);
+    padding: var(--space-4) 0;
+    color: var(--text);
+    text-decoration: none;
+    transition: color var(--dur) var(--ease-out);
+
+    &::after {
+      content: "↓";
+      grid-area: strelica;
+      color: var(--text-faint);
+      font-size: 1rem;
+      transition:
+        color var(--dur) var(--ease-out),
+        translate var(--dur) var(--ease-out);
+    }
+
+    &:hover::after {
+      translate: 0 0.2rem;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  @include md {
+    a {
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      grid-template-areas: "num ime tag strelica";
+      align-items: baseline;
+      padding-block: var(--space-5);
+    }
+  }
+}
+
+.services__index-num {
+  grid-area: num;
+  color: var(--text-faint);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.services__index-ime {
+  grid-area: ime;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 3vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.services__index-tag {
+  @include eyebrow(var(--text-muted));
+
+  grid-area: tag;
+}
+
+.services__nota {
+  max-width: 38rem;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+// ── Traka jedne usluge ──
+// Ista geometrija kao .product: slika dodiruje rub, tekst se vraća
+// u 34rem i centrira unutar svoje polovice, strane se izmjenjuju.
+.usluga {
+  display: grid;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 7.5rem;
+
+  // Isto kao u trgovini — tekst prvi na mobitelu. Trgovina i Usluge
+  // dijele raspored i ovdje se to ne smije razići.
+  @include below-md {
+    .usluga__media {
+      order: 2;
+    }
+  }
+
+  @include md {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+}
+
+.usluga:nth-of-type(even) {
+  @include md {
+    .usluga__media {
+      order: 2;
+    }
+  }
+}
+
+// Rezerva za uslugu bez ijedne fotografije. Trenutno je nema — svadba
+// je dobila svoje slike — ali pravilo ostaje: crtkani okvir kao u
+// trgovini ovdje ne ide, jer bi od dvije trake jedna bila prazna
+// kutija. Bez slike se traka stisne u jedan stupac i tekst dobije
+// širu mjeru.
+.usluga--bez-slike {
+  @include md {
+    grid-template-columns: minmax(0, 1fr);
+
+    .usluga__text {
+      width: min(100%, 44rem);
+      padding-block: calc(var(--space-8) * 1.25);
+    }
+  }
+}
+
+.usluga__media {
+  min-width: 0;
+
+  // Renderi motiva su žive boje na skoro crnoj podlozi, pa je ploča
+  // tamni otok usred svijetle sekcije. Unutar viewporta se zato vraćaju
+  // vrijednosti za tamnu podlogu — natpis pluta preko slike i mora
+  // ostati svijetao. Točkice su izvan viewporta, na bijelome, i
+  // namjerno ostaju tamne.
+  .carousel__viewport {
+    --text: var(--dark-text);
+    --text-secondary: var(--dark-text-secondary);
+    --border-strong: var(--dark-border-strong);
+  }
+
+  .carousel__dot::before {
+    background: var(--border-strong);
+  }
+
+  .carousel__dot.is-active::before {
+    background: var(--text);
+  }
+}
+
+.usluga__text {
+  display: grid;
+  gap: var(--space-5);
+  align-content: center;
+  padding: var(--space-6) var(--space-4) var(--space-7);
+
+  @include md {
+    width: min(100%, 34rem);
+    margin-inline: auto;
+    padding: var(--space-8) var(--space-6);
+  }
+}
+
+.usluga__head {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.usluga__label {
+  @include eyebrow(var(--text-muted));
+}
+
+.usluga__headline {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+
+  h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3.6vw, 2.5rem);
+    line-height: 1.03;
+    letter-spacing: -0.01em;
+  }
+}
+
+.usluga__broj {
+  flex: 0 0 auto;
+  color: var(--text-faint);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.usluga__hook {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: clamp(1.02rem, 2vw, 1.2rem);
+  font-style: italic;
+}
+
+// ── Što je / Kako ide ──
+// Isti oblik kao činjenice proizvoda. Usluga ima dva bloka, proizvod
+// tri — treći („Za koga je") je kod usluga već u oznakama.
+.usluga__facts {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+
+  > div {
+    display: grid;
+    gap: var(--space-2);
+    padding-left: var(--space-4);
+    border-left: 2px solid var(--accent-border);
+  }
+
+  dt {
+    @include eyebrow(var(--text-muted));
+  }
+
+  dd {
+    margin: 0;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+}
+
+.usluga__oznake {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 0.4rem 0.85rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+}
+
+.usluga__nota {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+
+  a {
+    color: var(--text);
+    text-decoration-color: var(--border-strong);
+    text-underline-offset: 0.2em;
+
+    &:hover {
+      text-decoration-color: var(--text);
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}

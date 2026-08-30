@@ -1,0 +1,277 @@
+@use "../base/mixins" as *;
+
+.carousel {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.carousel__viewport {
+  position: relative;
+}
+
+.carousel__track {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+
+  // Traka se lista prstom; klasična traka za pomicanje bi ovdje
+  // samo smetala jer ispod stoje točkice.
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+// Ujednačena visina, a ne omjer po proizvodu: renderi Zida rekorda
+// su 4:5, karte staza 16:9. Da se poštuje omjer, na pola ekrana bi
+// prvi bio 800 px visok a drugi 360 — trake bi skakale. Ovako je
+// visina ista, a object-fit obreže razliku.
+.carousel__slide {
+  position: relative;
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  height: min(68vh, 30rem);
+
+  @include md {
+    height: min(78vh, 40rem);
+  }
+}
+
+// Rubovi slike se stapaju s podlogom umjesto da se režu. Renderi su
+// odozdo skoro crni kao --bg, pa je dovoljno omekšati alfu — nigdje
+// nema linije na kojoj slika prestaje.
+//
+// Maska su dvije prugice presječene jedna preko druge. Ako preglednik
+// ne zna mask-composite, obje ostanu zbrojene i slika je puna — isto
+// kao prije, bez rupe u dizajnu.
+.carousel__media {
+  position: absolute;
+  inset: 0;
+  --rub-x: linear-gradient(
+    to right,
+    transparent 0,
+    #000 5%,
+    #000 95%,
+    transparent 100%
+  );
+  --rub-y: linear-gradient(
+    to bottom,
+    transparent 0,
+    #000 4%,
+    #000 96%,
+    transparent 100%
+  );
+  -webkit-mask-image: var(--rub-x), var(--rub-y);
+  mask-image: var(--rub-x), var(--rub-y);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+// Karta se ne smije obrezati — njezin oblik je sadržaj. Beauty
+// shotovi proizvoda se smiju, pa je cover i dalje zadano.
+.carousel__slide--contain .carousel__media img {
+  object-fit: contain;
+  background: var(--surface-1);
+}
+
+// Natpis i opis stoje preko slike, uz donji rub — renderi su kadrirani
+// tako da ploča sjedne gore, a dolje ostane zid. Scrim je jači nego
+// prije jer sad nosi dva reda teksta, ne jedan.
+.carousel__tekst {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-4) var(--space-4);
+  background: linear-gradient(
+    180deg,
+    rgba(5, 5, 5, 0) 0%,
+    rgba(5, 5, 5, 0.62) 45%,
+    rgba(5, 5, 5, 0.94) 100%
+  );
+
+  @include md {
+    padding: var(--space-8) var(--space-6) var(--space-5);
+  }
+}
+
+// Fotografije po danu ruše pretpostavku gornjeg scrima da je slika pri
+// dnu tamna. Izmjereno na kadru s bijelim stolom: gornjih 20% natpisa
+// treba α ≥ 0.34, a dobiva 0.00–0.28 — natpis padne na 2,5:1. Ova
+// varijanta kreće od 0.42 i drži cijeli blok iznad 4,5:1.
+//
+// Stoji kao zastavica po slajdu, ne po proizvodu: u istom karuselu ima
+// i tamnih i svijetlih kadrova.
+.carousel__slide--svijetlo .carousel__tekst {
+  background: linear-gradient(
+    180deg,
+    rgba(5, 5, 5, 0.42) 0%,
+    rgba(5, 5, 5, 0.74) 45%,
+    rgba(5, 5, 5, 0.96) 100%
+  );
+}
+
+.carousel__natpis {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 2.4vw, 1.4rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.carousel__opis {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--text-secondary);
+  font-size: clamp(0.86rem, 1.5vw, 0.95rem);
+  line-height: 1.55;
+}
+
+.carousel__nav {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: rgba(5, 5, 5, 0.72);
+  backdrop-filter: blur(8px);
+  color: var(--text);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease-out),
+    opacity var(--dur) var(--ease-out);
+
+  &--prev {
+    left: var(--space-3);
+  }
+
+  &--next {
+    right: var(--space-3);
+  }
+
+  &:hover:not(:disabled) {
+    background: rgba(5, 5, 5, 0.9);
+  }
+
+  &:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// Tekst je preko slike, ali čitač ekrana svejedno treba jedno mjesto
+// koje javi koji je slajd u kadru. Vidljivo ga nema.
+.carousel__zivo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.carousel__dots {
+  display: flex;
+  // Nikad se ne prelamaju u drugi red: radije se skupe. Zid rekorda ima
+  // trinaest slajdova, a trinaest meta po 2rem ne stane u 375 px.
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-1);
+  padding-inline: var(--space-4);
+
+  // Na uskom ekranu razmak otpada i mete se dodiruju — svaki piksel
+  // između njih oduzet je od same mete. Crtice ostaju razdvojene jer
+  // su uže od gumba koji ih nosi.
+  @include below-md {
+    gap: 0;
+  }
+  // Gumbi nose vlastitu visinu dodirne mete, pa se višak vrati ovdje.
+  margin-block: calc(var(--space-3) * -1);
+
+  @include md {
+    padding-inline: var(--space-6);
+  }
+}
+
+// Crtica je vizual, gumb je meta. Sama crtica od 5 px bila bi dodirna
+// meta od 5 px — ispod svakog razumnog praga za prst.
+//
+// Meta je puna visina od 44 px uvijek; širina se na uskom ekranu skuplja
+// jer trinaest meta po 44 px fizički ne stane. Od 360 px naviše ostaje
+// iznad 24 px, koliko WCAG traži kao minimum; ispod toga je 13 meta
+// jednostavno više nego što ekran ima mjesta.
+.carousel__dot {
+  position: relative;
+  flex: 0 1 2rem;
+  min-width: 1rem;
+  width: 2rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  // Crtica je uža od gumba, pa se dvije susjedne mete ne stope u liniju
+  // ni kad među njima nema razmaka.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 50% 12% auto;
+    translate: 0 -50%;
+    height: 0.3rem;
+    border-radius: var(--radius-pill);
+    background: var(--surface-3);
+    transition: background-color var(--dur) var(--ease-out);
+  }
+
+  &.is-active::before {
+    background: var(--accent);
+  }
+
+  &:hover:not(.is-active)::before {
+    background: var(--border-strong);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carousel__track {
+    scroll-behavior: auto;
+  }
+
+  .carousel__nav,
+  .carousel__dot::before {
+    transition: none;
+  }
+}

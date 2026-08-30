@@ -1,0 +1,207 @@
+@use "../base/mixins" as *;
+
+// Alati, svaki sa svojom slikom. Mreža od tri, a ne trake preko cijele
+// širine: snimke zaslona su ilustracija posla, ne proizvod, pa ne
+// zaslužuju istu težinu kao Zid rekorda ili karta staze.
+.vjestine {
+  display: grid;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 7.5rem;
+}
+
+.vjestine__intro {
+  width: min(100%, 72rem);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4) var(--space-6);
+  display: grid;
+  gap: var(--space-4);
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 6vw, 3.4rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  @include md {
+    padding: calc(var(--space-8) * 1.5) var(--space-6) var(--space-7);
+    gap: var(--space-5);
+  }
+}
+
+.vjestine__eyebrow {
+  @include eyebrow(var(--accent-soft));
+}
+
+.vjestine__lead {
+  @include lead;
+
+  max-width: 42rem;
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.vjestine__oznaka {
+  @include eyebrow(var(--accent));
+}
+
+.vjestine__mreza {
+  width: min(100%, 72rem);
+  margin: 0 auto;
+  padding-inline: var(--space-4);
+  display: grid;
+  gap: var(--space-4);
+
+  @include md {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    padding-inline: var(--space-6);
+  }
+}
+
+.vjestina {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  padding: var(--space-5);
+
+  @include card;
+}
+
+.vjestina__tekst {
+  display: grid;
+  gap: var(--space-2);
+
+  h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 2.4vw, 1.45rem);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  p:last-child {
+    margin: 0;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+}
+
+.vjestina__uloga {
+  @include eyebrow(var(--text-muted));
+}
+
+// Zaključak stranice. Dobio je vlastiti naslov jer je prije visio kao
+// dodatak ispod mreže alata, a Luka je tražio da to dvoje nosi težinu.
+// I dalje nisu kartice — bez ruba i plohe, da se ne pomiješa s popisom
+// alata iznad.
+.vjestine__zahvala {
+  width: min(100%, 72rem);
+  margin: 0 auto;
+  padding: var(--space-7) var(--space-4) var(--space-8);
+  display: grid;
+  gap: var(--space-6);
+  border-top: 1px solid var(--border);
+
+  @include md {
+    gap: var(--space-7);
+    padding: var(--space-8) var(--space-6) calc(var(--space-8) * 1.25);
+  }
+}
+
+.vjestine__zahvala-glava {
+  display: grid;
+  gap: var(--space-3);
+
+  h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+}
+
+.vjestine__zahvala-lead {
+  max-width: 38rem;
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.vjestine__zahvala-par {
+  display: grid;
+  gap: var(--space-7);
+
+  @include md {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    // Crta koja ih dijeli stoji samo ondje gdje stoje jedna uz drugu.
+    // Ispod md se slažu okomito i crta bi ih rezala popreko.
+    .zahvala + .zahvala {
+      padding-left: var(--space-7);
+      border-left: 1px solid var(--border);
+    }
+  }
+}
+
+.zahvala {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+
+// Znak lijevo od imena — čita se kao zaglavlje retka, ne kao blok.
+.zahvala__glava {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+
+  > div {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  h4 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2.6vw, 1.7rem);
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+}
+
+.zahvala__oznaka {
+  @include eyebrow(var(--accent));
+}
+
+// Prva rečenica nosi tvrdnju, pa je veća i u punoj boji teksta.
+.zahvala__lead {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(1.08rem, 2.2vw, 1.28rem);
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.zahvala__tekst {
+  max-width: 44rem;
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+// Slika stroja. Omjer je fiksan da raspored ne poskoči dok se učitava,
+// a `cover` jer je fotografija stroja, ne proizvod kojem se ne smije
+// odrezati rub.
+.zahvala__slika {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+}

@@ -1,0 +1,129 @@
+@use "../base/mixins" as *;
+
+// Zatvaranje stranice. Od stare „More Than Printing" sekcije ostala je
+// samo narančasta — Luka je rekao da mu se od nje sviđa jedino boja.
+// Sjaj u kutu je zato zadržan, sve ostalo je novo.
+.studio {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 7.5rem;
+  background: radial-gradient(
+    90% 70% at 12% 0%,
+    var(--accent-glow-soft) 0%,
+    transparent 60%
+  );
+}
+
+.studio__intro {
+  width: min(100%, 72rem);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4) var(--space-6);
+  display: grid;
+  gap: var(--space-4);
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 6vw, 3.4rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  @include md {
+    padding: calc(var(--space-8) * 1.5) var(--space-6) var(--space-7);
+    gap: var(--space-5);
+  }
+}
+
+.studio__eyebrow {
+  @include eyebrow(var(--accent-soft));
+}
+
+.studio__lead {
+  @include lead;
+
+  max-width: 42rem;
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.studio__oznaka {
+  @include eyebrow(var(--accent));
+}
+
+// ── Grabovača ──
+// Stoji sama i šira od ostalog: jedna je stvarna suradnja i ne smije
+// izgledati kao još jedna kartica u nizu.
+.studio__partner {
+  width: min(100%, 72rem);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-8);
+  display: grid;
+  gap: var(--space-3);
+
+  @include md {
+    padding: var(--space-7) var(--space-6) calc(var(--space-8) * 1.25);
+  }
+
+  h3 {
+    margin: 0;
+    max-width: 20ch;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    line-height: 1.04;
+    letter-spacing: -0.015em;
+  }
+}
+
+.studio__partner-tekst {
+  max-width: 46rem;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: clamp(1.02rem, 2vw, 1.15rem);
+  line-height: 1.6;
+}
+
+.studio__partner-nota {
+  max-width: 46rem;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+// Znak partnera. Prozirni PNG sa slovima u bijelom obrubu, pa stoji
+// ravno na podlozi — okvir ili ploha ispod njega bi bili crno na crnom,
+// dodali bi rub kojeg u znaku nema.
+.studio__partner-znak {
+  display: block;
+  width: min(100%, 15rem);
+  height: auto;
+  margin-block: var(--space-2) var(--space-1);
+}
+
+// Obična poveznica, ne gumb: ovdje se ne poziva na radnju nego se kaže
+// gdje su i gdje se o njima čita više.
+.studio__partner-veza {
+  justify-self: start;
+  margin-top: var(--space-2);
+  padding-bottom: 0.12rem;
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  text-decoration: none;
+  transition:
+    color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}

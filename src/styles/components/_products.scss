@@ -1,0 +1,374 @@
+@use "../base/mixins" as *;
+
+// Sekcija ide od ruba do ruba ekrana — stoji izvan .page-content
+// u App.jsx. Uvod i tekstovi se unutra sami vraćaju u čitljivu širinu,
+// a slike su jedino što stvarno dodiruje rub.
+.products {
+  display: grid;
+  scroll-margin-top: 7.5rem;
+  border-top: 1px solid var(--border);
+}
+
+// Ulaz u trgovinu. Zraka oko naslova je namjerna: sekcija mora stati
+// prije nego krene niz proizvoda, a ne biti samo još jedan podnaslov.
+// Naslov je najveći na stranici odmah iza hero h1 — ne veći od njega.
+.products__intro {
+  width: min(100%, 72rem);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4) var(--space-7);
+  display: grid;
+  gap: var(--space-4);
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 6vw, 3.4rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  @include md {
+    padding: calc(var(--space-8) * 1.5) var(--space-6) var(--space-8);
+    gap: var(--space-5);
+  }
+}
+
+.products__eyebrow {
+  @include eyebrow(var(--accent-soft));
+}
+
+.products__lead {
+  @include lead;
+
+  max-width: 42rem;
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+// Popis onoga što je u trgovini. Crte su ono što ga čini popisom —
+// bez njih su to tri linka jedan ispod drugoga.
+.products__index {
+  display: grid;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+
+  li {
+    border-bottom: 1px solid var(--border);
+  }
+
+  a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "num ime strelica"
+      "num tag strelica";
+    align-items: center;
+    column-gap: var(--space-4);
+    row-gap: var(--space-1);
+    padding: var(--space-4) 0;
+    color: var(--text);
+    text-decoration: none;
+    transition: color var(--dur) var(--ease-out);
+
+    &::after {
+      content: "↓";
+      grid-area: strelica;
+      color: var(--text-faint);
+      font-size: 1rem;
+      transition:
+        color var(--dur) var(--ease-out),
+        translate var(--dur) var(--ease-out);
+    }
+
+    &:hover {
+      color: var(--accent);
+    }
+
+    &:hover::after {
+      color: var(--accent);
+      translate: 0 0.2rem;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  @include md {
+    a {
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      grid-template-areas: "num ime tag strelica";
+      align-items: baseline;
+      padding-block: var(--space-5);
+    }
+  }
+}
+
+.products__index-num {
+  grid-area: num;
+  color: var(--text-faint);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.products__index-ime {
+  grid-area: ime;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 3vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.products__index-tag {
+  @include eyebrow(var(--text-muted));
+
+  grid-area: tag;
+}
+
+.products__nota {
+  max-width: 38rem;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+// ── Traka jednog proizvoda ──
+.product {
+  display: grid;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 7.5rem;
+
+  // Na mobitelu tekst ide prvi, slika ispod njega. U jednom stupcu se
+  // sve čita odozgo prema dolje, pa prvo treba stajati što je stvar —
+  // karusel na vrhu je lijep, ali posjetitelj skrola kroz trinaest
+  // slika prije nego sazna što gleda.
+  //
+  // Mijenja se redoslijed prikaza, ne DOM: redoslijed čitanja ostaje
+  // isti kao na desktopu, gdje se parne trake ionako već okreću.
+  @include below-md {
+    .product__media {
+      order: 2;
+    }
+  }
+
+  @include md {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+}
+
+// Parni proizvod okreće strane — slika ide na desni rub.
+.product:nth-of-type(even) {
+  @include md {
+    .product__media {
+      order: 2;
+    }
+  }
+}
+
+.product__media {
+  min-width: 0;
+}
+
+// Ista visina kao slajd karusela — inače se traka bez slike sruši
+// na svoj minimum i izgleda kao da je nešto puklo.
+.product__media-empty {
+  display: grid;
+  place-items: center;
+  height: min(68vh, 30rem);
+  border-block: 1px solid var(--border-strong);
+  border-style: dashed none;
+  background: var(--surface-1);
+
+  @include md {
+    height: min(78vh, 40rem);
+  }
+
+  p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+}
+
+.product__text {
+  display: grid;
+  gap: var(--space-5);
+  align-content: center;
+  padding: var(--space-6) var(--space-4) var(--space-7);
+
+  @include md {
+    // Tekst se centrira unutar svoje polovice, pa ne visi ni uz
+    // sredinu ni uz vanjski rub.
+    width: min(100%, 34rem);
+    margin-inline: auto;
+    padding: var(--space-8) var(--space-6);
+  }
+}
+
+.product__head {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.product__tag {
+  @include eyebrow(var(--accent));
+}
+
+.product__headline {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+
+  h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3.6vw, 2.5rem);
+    line-height: 1.03;
+    letter-spacing: -0.01em;
+  }
+}
+
+.product__index {
+  flex: 0 0 auto;
+  color: var(--text-faint);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.product__hook {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: clamp(1.02rem, 2vw, 1.2rem);
+  font-style: italic;
+}
+
+// ── Što je / Kako se koristi / Za koga je ──
+.product__facts {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+
+  > div {
+    display: grid;
+    gap: var(--space-2);
+    padding-left: var(--space-4);
+    border-left: 2px solid var(--accent-border);
+  }
+
+  dt {
+    @include eyebrow(var(--text-muted));
+  }
+
+  dd {
+    margin: 0;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+}
+
+// Cijena. Jedina brojka na stranici koja mijenja odluku, pa ima
+// vlastitu plohu i akcentnu crtu — ne smije se čitati kao još jedan
+// redak opisa. Iznos je u display fontu i velik: tko skenira stranicu,
+// nađe ga bez čitanja.
+.product__cijena {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border-left: 2px solid var(--accent);
+  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+  background: var(--surface-1);
+}
+
+.product__cijena-oznaka {
+  @include eyebrow(var(--accent));
+
+  margin: 0;
+}
+
+.product__cijena-iznos {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.product__cijena-opis {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+// Ograničenje stoji ispod onoga što se dobiva i tiše je od njega —
+// mora se vidjeti, ne mora vikati.
+.product__cijena-nota {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.product__specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 0.4rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--surface-3);
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+}
+
+// Blok „Kakva slika treba" kod litofanije. Namjerno drukčiji od
+// .product__facts: to je opis proizvoda, ovo je uvjet koji kupac mora
+// pročitati prije nego pošalje sliku, pa ima vlastitu plohu i akcent.
+// Traka je puni akcent, ne --accent-border: na skoro crnoj podlozi rub
+// od 0.28 alfe daje 1.57:1 i blok se stopi sa stranicom. Puni akcent
+// nosi isti obrazac kao lijeve trake u .product__facts, samo glasnije.
+.product__vazno {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--accent-bg);
+
+  ul {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding-left: 1.1rem;
+  }
+
+  li {
+    color: var(--text-secondary);
+    font-size: 0.94rem;
+    line-height: 1.55;
+
+    &::marker {
+      color: var(--accent);
+    }
+  }
+}
+
+.product__vazno-naslov {
+  @include eyebrow(var(--accent));
+}

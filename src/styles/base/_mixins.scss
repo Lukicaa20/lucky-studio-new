@@ -1,0 +1,87 @@
+// ─────────────────────────────────────────────────────────
+// Ponavljajući obrasci. Tokene prosljeđujemo dalje da svaka
+// komponenta treba samo @use "../base/mixins" as *;
+// ─────────────────────────────────────────────────────────
+
+@forward "tokens";
+@use "tokens" as *;
+
+// ── Breakpointi ──
+@mixin md {
+  @media (min-width: $bp-md) {
+    @content;
+  }
+}
+
+@mixin below-md {
+  @media (max-width: $bp-md - 1px) {
+    @content;
+  }
+}
+
+@mixin lg {
+  @media (min-width: $bp-lg) {
+    @content;
+  }
+}
+
+// ── Nadnaslov ──
+// Ovo je pravilo prije stajalo prepisano na šest mjesta
+// (story, products, capabilities, contact, card-tag, label).
+@mixin eyebrow($color: var(--text-muted)) {
+  margin: 0;
+  color: $color;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+// ── Uvodni odlomak sekcije ──
+@mixin lead {
+  font-size: clamp(1.06rem, 2.3vw, 1.35rem);
+  line-height: 1.55;
+  color: var(--text);
+}
+
+// ── Kartica ──
+@mixin card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  box-shadow: var(--shadow-card);
+}
+
+// ── Široki panel sekcije ──
+@mixin panel {
+  position: relative;
+  overflow: hidden;
+  padding-inline: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-panel);
+
+  @include below-md {
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-lg);
+  }
+}
+
+// ── Medijski okvir za slike ──
+@mixin media-frame($min-height: 15rem) {
+  overflow: hidden;
+  min-height: $min-height;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-1);
+}
+
+// ── Vidljivi fokus ──
+// Nedostajao je u cijelom projektu: tipkovnicom se dosad
+// nije vidjelo gdje si.
+@mixin focus-ring {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}

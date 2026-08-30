@@ -1,0 +1,390 @@
+@use "../base/mixins" as *;
+
+// Sekcija za serije. Podloga se vraća na tamnu — Usluge su jedina
+// svijetla ploha na stranici i to mora ostati iznimka, inače prijelaz
+// iz trgovine u usluge gubi značenje.
+//
+// Ide od ruba do ruba kao Trgovina i Usluge, pa stoji izvan
+// .page-content u App.jsx i unutra sama vraća tekst u čitljiv stupac.
+.posao {
+  display: grid;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 7.5rem;
+}
+
+// ── Ulaz ──
+// Isti ritam kao .products__intro i .services__intro.
+.posao__intro {
+  width: min(100%, 72rem);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4) var(--space-7);
+  display: grid;
+  gap: var(--space-4);
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 6vw, 3.4rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  @include md {
+    padding: calc(var(--space-8) * 1.5) var(--space-6) var(--space-8);
+    gap: var(--space-5);
+  }
+}
+
+.posao__eyebrow {
+  @include eyebrow(var(--accent-soft));
+}
+
+.posao__lead {
+  @include lead;
+
+  max-width: 42rem;
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.posao__index {
+  display: grid;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+
+  li {
+    border-bottom: 1px solid var(--border);
+  }
+
+  a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-4);
+    padding: var(--space-4) 0;
+    color: var(--text);
+    text-decoration: none;
+    transition: color var(--dur) var(--ease-out);
+
+    &::after {
+      content: "↓";
+      color: var(--text-faint);
+      font-size: 1rem;
+      transition:
+        color var(--dur) var(--ease-out),
+        translate var(--dur) var(--ease-out);
+    }
+
+    &:hover {
+      color: var(--accent);
+    }
+
+    &:hover::after {
+      color: var(--accent);
+      translate: 0 0.2rem;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  @include md {
+    a {
+      padding-block: var(--space-5);
+    }
+  }
+}
+
+.posao__index-num {
+  color: var(--text-faint);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.posao__index-ime {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 3vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.posao__nota {
+  max-width: 38rem;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+// ── Tri publike ──
+// Mreža, ne trake: sve tri su ravnopravne, pa im se visine slažu same.
+// Svaka nosi jedan stvarni privjesak kao primjer.
+.posao__mreza {
+  width: min(100%, 72rem);
+  margin: 0 auto;
+  padding-inline: var(--space-4);
+  display: grid;
+  gap: var(--space-4);
+
+  @include md {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    padding-inline: var(--space-6);
+  }
+}
+
+.publika {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+  padding: var(--space-5);
+  scroll-margin-top: 7.5rem;
+
+  @include card;
+
+  h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    margin: 0;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+}
+
+// Slika ide do rubova kartice, ne unutar njezinog razmaka — zato
+// negativne margine. Pozadina rendera je ista boja kao kartica, pa
+// donji rub slike ne pravi rez nego se stopi.
+//
+// Omjer je 3:4 jer je toliki i sam render: privjesak u njemu zauzima
+// gotovo cijelu visinu, pa mu je kvadratni okvir rezao dno. Ovako nema
+// ni reza ni praznine sa strane, i privjesak je najveći što može biti.
+.publika__slika {
+  margin: calc(var(--space-5) * -1) calc(var(--space-5) * -1) var(--space-2);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+
+  // `contain`, ne `cover`: privjesak je viši nego širi, pa mu je `cover`
+  // rezao dno. Praznina sa strane se ne vidi jer je pozadina rendera
+  // ista boja kao kartica — cijeli privjesak stane i ostane u sredini.
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+.publika__num {
+  color: var(--text-faint);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+// ── Uvjeti i poziv ──
+// Odgovor na „kvalificirati prije poruke": posjetitelj vidi što treba
+// pripremiti prije nego otvori WhatsApp.
+.posao__uvjeti {
+  width: min(100%, 72rem);
+  margin: 0 auto;
+  padding: var(--space-7) var(--space-4) var(--space-8);
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+
+  @include lg {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-7);
+    padding: var(--space-8) var(--space-6);
+  }
+}
+
+.posao__uvjeti-naslov {
+  @include eyebrow(var(--accent));
+
+  margin-bottom: var(--space-4);
+}
+
+.posao__lista {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+
+  > div {
+    display: grid;
+    gap: var(--space-2);
+    padding-left: var(--space-4);
+    border-left: 2px solid var(--accent-border);
+  }
+
+  dt {
+    @include eyebrow(var(--text-muted));
+  }
+
+  dd {
+    margin: 0;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+}
+
+.posao__akcija {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  padding: var(--space-5);
+
+  @include card;
+
+  p {
+    margin: 0;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+}
+
+// Isti oblik kao CTA u herou — zelena se na stranici koristi isključivo
+// za WhatsApp, pa ga oko prepozna prije nego pročita natpis.
+.posao__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-3);
+  min-height: 3.25rem;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--wa-border);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--wa-bg) 0%, var(--wa-bg-soft) 100%);
+  box-shadow: var(--wa-shadow);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    transform var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out);
+
+  img {
+    width: 1.4rem;
+    height: 1.4rem;
+    object-fit: contain;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: var(--wa);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .posao__cta {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+// ── NFC ──
+// Uska traka između tri publike i uvjeta. Nije četvrta publika nego
+// dodatak koji vrijedi za sve tri, pa ne ide u mrežu — ondje bi razbio
+// pravilo da su tri kartice ravnopravne.
+.posao__nfc {
+  width: min(100%, 72rem);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) 0;
+  display: grid;
+  gap: var(--space-5);
+
+  @include lg {
+    // Slika je uska i visoka, pa joj je dosta trećina — tekst nosi
+    // ostatak. Ispod lg ide jedno ispod drugoga.
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: var(--space-7);
+    align-items: center;
+    padding: var(--space-7) var(--space-6) 0;
+  }
+
+  h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    max-width: 46rem;
+    margin: 0;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+}
+
+.posao__nfc-oznaka {
+  @include eyebrow(var(--accent));
+}
+
+.posao__nfc-slika {
+  justify-self: start;
+  width: min(100%, 18rem);
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.posao__nfc-tekst {
+  display: grid;
+  gap: var(--space-3);
+
+  ul {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding-left: 1.1rem;
+  }
+
+  li {
+    color: var(--text-secondary);
+    line-height: 1.6;
+
+    &::marker {
+      color: var(--accent);
+    }
+  }
+
+  strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  // Ugniježđeno, ne s !important: .posao__nfc p je specifičniji od same
+  // klase, pa bi inače nadjačao boju.
+  .posao__nfc-nota {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+  }
+}
