@@ -2,6 +2,18 @@
 
 .carousel {
   display: grid;
+  // Stupac mora biti minmax(0, 1fr), ne podrazumijevani auto. Bez toga
+  // se grid stupac razvuče na max-content najšireg djeteta: red od
+  // trinaest točkica traži 448 px, pa je cijeli karusel — traka,
+  // slajdovi i slika u njima — na 375 px ekranu bio 448 px širok.
+  // Posljedice su bile tri naizgled nepovezane: stranica se vukla
+  // vodoravno, zadnje točkice i strelice su ispadale van, a slika je
+  // bila centrirana u 448 pa joj se desnih 73 px odrezalo.
+  //
+  // `min-width: 0` na samom karuselu to ne rješava — on ograničava
+  // karusel kao flex/grid stavku prema gore, a ne njegov vlastiti
+  // stupac prema dolje.
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   min-width: 0;
 }
