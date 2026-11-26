@@ -18,7 +18,7 @@ jednokratan. **Broj isporuka se ne spominje na stranici.**
 
 **Privjesci za imenovane firme** postoje kao modeli (Apartmani Sandra, Autoservis,
 Brod, Forport, Hepi, iDetailing, Lucky, Lulić transport, MI Pilana, Vaap). Scena sa
-svima na okupu je `Blender/test/svi privjesci/start.blend`.
+svima na okupu je `modeli/proizvodi/svi-privjesci/blend/start.blend`.
 
 **Imena klijenata smiju na stranicu** — Luka je 28.8.2026. potvrdio da ima pravo.
 Na stranici su tri (Apartmani Sandra, MI Pilana, VAAP), iz `web_privjesci.py`.
@@ -70,6 +70,10 @@ Uživo: **https://lucky-studio-3d.vercel.app**, iz repoa
 `Lukicaa20/lucky-studio-new`, grana `main`. Svaki push na `main` sam pokreće
 deploy — nema CLI koraka.
 
+**Izmjene idu na novu granu, a na `main` tek kroz pull request kad Luka kaže da
+valja (26. 11. 2026.).** Push na `main` je odmah uživo, pa main nije mjesto za probu.
+Granu Luka gleda na stranici Web u OS-u (pregled, lokalno na 5174), pa tek onda PR.
+
 **`lucky-studio.vercel.app` je STARA stranica**, zaseban Vercel projekt koji nije
 zamijenjen. Ne mjeriti na njoj i ne upisivati je u `og:url` — jednom sam po njoj
 provjeravao deploy i zaključio da nije prošao, a bio je, samo na drugoj adresi.
@@ -99,12 +103,11 @@ napravio zato što sam gledao samo popis iznad i previdio da već postoji.
 - `.znak` (u `_layout.scss`) — kutija s logotipom. `--znak` i `--boja` se postavljaju
   na **roditelja**, nikad na sam `.znak`: custom properties idu samo naniže.
 - Slike: u repo ulaze samo WebP verzije, u `public/<sekcija>/`, preko
-  `node scripts/convert-renders.mjs`. Izvori stoje vani, ali ne na istom
-  mjestu iz istog razloga: **renderi** žive uz `.blend` jer ih skripta uvijek
-  može napraviti ponovno, a **fotografije** su jedini primjerak, pa imaju
-  stalnu mapu `Desktop/Lucky slike/<sekcija>/`. Nove fotke Luka baca u
-  `Lucky slike/_novo`; odande se razvrstaju i preimenuju u ime slajdova na
-  koje idu, pa `izvor` po slici više ne treba.
+  `node scripts/convert-renders.mjs`. Izvori su u `render/` proizvoda u
+  `modeli/proizvodi/`, i renderi i fotke s mobitela (litofanija je u
+  `litofani/render/web-litofanija/`). Fotke su jedini primjerak: ulaze kroz
+  `_novo/` u korijenu i razvrstaju se u `render/` proizvoda, preimenovane u
+  ime slajda na koji idu.
 - **Traka carousela reže slike i to puno.** Slajd ima fiksnu visinu a širinu po
   rasporedu, pa mu omjer ide od **0,59** (768–1024 px, traka je uski stupac uz
   tekst) do **1,60** (600–767 px i preko 1900). Od slike 4:5 zajamčeno ostane

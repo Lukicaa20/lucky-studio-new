@@ -8,15 +8,15 @@
 import sharp from "sharp";
 import { mkdirSync, statSync, existsSync } from "node:fs";
 import { basename, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const BLENDER = "C:/Users/PC/OneDrive/Desktop/Blender/modeli/modeli dosad";
-// Fotografije s mobitela. Za razliku od rendera, ovo su jedini primjerci —
-// ne da ih se ponovno napraviti skriptom — pa imaju stalnu mapu umjesto da
-// stoje ondje gdje ih je prijenos s telefona ispljunuo. Mapa je pod
-// OneDriveom, dakle sinkronizirana. Nove fotke idu u "_novo", pa se
-// razvrstaju u mapu sekcije i preimenuju po slajdu na koji idu.
-const FOTKE = "C:/Users/PC/OneDrive/Desktop/Lucky slike";
-const PUBLIC = new URL("../public/", import.meta.url).pathname.replace(/^\//, "");
+// Web je mapa web/ u Lucky Studio Bussiness, pa su modeli odmah do njega.
+// Renderi i fotke stoje u render/ svojeg proizvoda, kao i sve ostalo.
+// Fotke s mobitela su jedini primjerak: ulaze kroz _novo/ u korijenu i
+// razvrstaju se u render/ proizvoda, preimenovane po slajdu na koji idu.
+// fileURLToPath, ne .pathname: putanja ima razmake, a pathname ih da kao %20.
+const PROIZVODI = fileURLToPath(new URL("../../modeli/proizvodi/", import.meta.url));
+const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
 
 // Slika je ime datoteke, ili { ime, tamnije } kad treba potamniti.
 // `tamnije` je množitelj svjetline (0.82 = 18% tamnije); crno ostaje
@@ -32,7 +32,7 @@ const PUBLIC = new URL("../public/", import.meta.url).pathname.replace(/^\//, ""
 const GRUPE = [
   {
     naziv: "zid-rekorda",
-    izvor: `${BLENDER}/Personal record plate/PR board with Claude/_render_dijelovi`,
+    izvor: `${PROIZVODI}/pr-ploca/pr-board-claude/render/dijelovi`,
     // Popis dijelova, redoslijedom sklapanja: prvo cijela ploča, pa
     // okvir i ploča, pa ono što se na nju vješa, pa poleđina.
     slike: [
@@ -77,7 +77,7 @@ const GRUPE = [
   },
   {
     naziv: "3d-staze",
-    izvor: `${BLENDER}/3D Trail/Vaganski vrh/v2/_render_web2`,
+    izvor: `${PROIZVODI}/trail/vaganski-vrh-v2/render/web2`,
     // Prvo cijeli komad odozgo, pa tri komada od kojih se sastoji, pa
     // ono što se na karti stvarno vidi, pa detalji izrade.
     slike: [
@@ -95,7 +95,7 @@ const GRUPE = [
   },
   {
     naziv: "biznis",
-    izvor: "C:/Users/PC/OneDrive/Desktop/Blender/test/svi privjesci/_render_web",
+    izvor: `${PROIZVODI}/svi-privjesci/render/web`,
     // Boja kartice u sekciji — bijela na 4.3% preko --bg. Slika sjedi
     // unutar kartice, pa se poklapa s njom, ne s podlogom stranice.
     pozadinaPomak: "#101010",
@@ -108,7 +108,7 @@ const GRUPE = [
   },
   {
     naziv: "usluge",
-    izvor: `${BLENDER}/Zid motiva/_render_web`,
+    izvor: `${PROIZVODI}/zid-motiva/render/web`,
     // Ista boja kao --inv-bg, podloga sekcije Usluge. Bez toga slika
     // sjedi kao svijetli pravokutnik druge nijanse usred sekcije.
     pozadina: "#f2f0ed",
@@ -128,7 +128,7 @@ const GRUPE = [
   },
   {
     naziv: "litofanija",
-    izvor: `${FOTKE}/litofanija`,
+    izvor: `${PROIZVODI}/litofani/render/web-litofanija`,
     // Jedina grupa koja nisu renderi nego fotografije s mobitela, pa ima
     // svoja pravila: JPEG umjesto PNG-a, veća širina (fina zrnatost se
     // na 1080 razmaže), i bez usklađivanja pozadine — pozadina je soba,
@@ -156,7 +156,7 @@ const GRUPE = [
   },
   {
     naziv: "svadbe",
-    izvor: `${FOTKE}/svadbe`,
+    izvor: `${PROIZVODI}/litofani/render/web-svadbe`,
     nastavak: "jpg",
     sirina: 1440,
     // Isti par pločica, ugašen pa upaljen — krštenje lijevo, svadba
